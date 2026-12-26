@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "QC Deck",
-    "slug": "quadcortex-deck",
+    "name": "Stomp Deck",
+    "slug": "stomp-deck",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "site.j-lab.quadcortexdeck"
+      "bundleIdentifier": "com.jlab.stompdeck"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,6 +21,9 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
   }
 }
