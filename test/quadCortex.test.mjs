@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as midi from '../src/midi/messages.ts';
+import * as midi from '../src/devices/quadCortex.ts';
 
 test('scene / footswitch / mode / tuner', () => {
   assert.deepEqual(midi.scene(1, 7), [0xb0, 43, 7]);

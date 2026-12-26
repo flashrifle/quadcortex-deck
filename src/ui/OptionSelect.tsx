@@ -2,19 +2,26 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from './controls';
 
-type Props = {
-  value: number;
-  count: number;
-  nameOf: (setlist: number) => string;
-  shortOf: (setlist: number) => string;
-  onChange: (setlist: number) => void;
+export type Option<T> = { value: T; name: string; note?: string };
+
+type Props<T> = {
+  /** 버튼 위 작은 글씨 (예: SET, DEV) */
+  caption: string;
+  /** 목록 위 제목 */
+  title: string;
+  value: T;
+  /** 버튼에 보이는 짧은 값 */
+  short: string;
+  options: readonly Option<T>[];
+  onChange: (value: T) => void;
 };
 
-/** SET 버튼을 누르면 setlist 목록이 뜨는 선택 상자. 고르기만 하고 MIDI 는 보내지 않는다. */
-export function SetlistSelect({ value, count, nameOf, shortOf, onChange }: Props) {
+/** 누르면 목록이 뜨는 선택 상자. 고르기만 하고 MIDI 는 보내지 않는다. */
+export function OptionSelect<T extends string | number>({ caption, title, value, short, options, onChange }: Props<T>) {
   const [isOpen, setIsOpen] = useState(false);
-  const choose = (setlist: number) => {
-    onChange(setlist);
+  const current = options.find((o) => o.value === value);
+  const choose = (next: T) => {
+    onChange(next);
     setIsOpen(false);
   };
 
@@ -22,37 +29,39 @@ export function SetlistSelect({ value, count, nameOf, shortOf, onChange }: Props
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Setlist ${nameOf(value)}, 눌러서 바꾸기`}
+        accessibilityLabel={`${title} ${current?.name ?? short}, 눌러서 바꾸기`}
         onPress={() => setIsOpen(true)}
         style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
       >
-        <Text style={styles.caption}>SET</Text>
+        <Text style={styles.caption}>{caption}</Text>
         <View style={styles.valueRow}>
           <Text style={styles.value} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-            {shortOf(value)}
+            {short}
           </Text>
           <View style={styles.caret} />
         </View>
       </Pressable>
 
       <Modal visible={isOpen} transparent animationType="fade" supportedOrientations={['portrait', 'landscape']} onRequestClose={() => setIsOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setIsOpen(false)} accessibilityLabel="닫기">
+        <Pressable style={styles.backdrop} onPress={() => setIsOpen(false)} accessibilityRole="button" accessibilityLabel="닫기">
           {/* 시트 안쪽을 눌러도 닫히지 않게 이벤트를 여기서 멈춘다 */}
           <Pressable style={styles.sheet} onPress={() => {}} accessible={false}>
-            <Text style={styles.title}>Setlist</Text>
+            <Text style={styles.title}>{title}</Text>
             <ScrollView bounces={false}>
-              {Array.from({ length: count }, (_, setlist) => {
-                const isSelected = setlist === value;
+              {options.map((option) => {
+                const isSelected = option.value === value;
                 return (
                   <Pressable
-                    key={setlist}
+                    key={String(option.value)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    onPress={() => choose(setlist)}
+                    onPress={() => choose(option.value)}
                     style={({ pressed }) => [styles.option, isSelected && styles.optionSelected, pressed && styles.pressed]}
                   >
-                    <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{nameOf(setlist)}</Text>
-                    <Text style={[styles.optionNote, isSelected && styles.optionTextSelected]}>CC32 {setlist}</Text>
+                    <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{option.name}</Text>
+                    {option.note != null && (
+                      <Text style={[styles.optionNote, isSelected && styles.optionTextSelected]}>{option.note}</Text>
+                    )}
                   </Pressable>
                 );
               })}
@@ -94,7 +103,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   sheet: {
     width: '100%',
-    maxWidth: 360,
+    maxWidth: 420,
     maxHeight: '80%',
     borderRadius: 16,
     borderWidth: 1,
@@ -105,10 +114,10 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 13, fontWeight: '700', color: colors.muted, paddingHorizontal: 12, paddingBottom: 8 },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    gap: 2,
     minHeight: 48,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
   },
