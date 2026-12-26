@@ -51,7 +51,7 @@ function Deck({ profile, profiles, onProfileChange, channel, onChannelChange, fr
   const [stompOn, setStompOn] = useState<readonly (boolean | null)[]>(allUnknown);
   const [tunerOn, setTunerOn] = useState(false);
   const [isShowMode, setIsShowMode] = useState(false);
-  const { device, send, selectNext, lastSend, lastReceived, raw, deviceCount, available } = useMidi(profile.matches, (bytes) => {
+  const { device, send, selectNext, available } = useMidi(profile.matches, (bytes) => {
     if (profile.parse == null) return;
     const { state, event } = profile.parse(incoming.current, bytes, { channel, setlist, index });
     incoming.current = state;
@@ -267,9 +267,6 @@ function Deck({ profile, profiles, onProfileChange, channel, onChannelChange, fr
         {profile.tuner && profile.tap && <View style={styles.divider} />}
         {profile.tap && <BarButton label="Tap Tempo" text="Tap Tempo" style={styles.fill} onPress={() => profile.tap && send(profile.tap(channel))} />}
       </View>
-      {/* 진단 줄: 실기기 확인이 끝나면 지운다 */}
-      <Label size={11} color={colors.text}>{`MIDI 장치 ${deviceCount}개 · ${device?.name ?? '선택 없음'} · 보냄 ${lastSend ?? '-'} · 받음 ${lastReceived ?? '-'}`}</Label>
-      <Label size={11} color={colors.muted}>{`원본 수신 ${raw.count}회 · ${raw.last ?? '-'}`}</Label>
     </SafeAreaView>
   );
 }
